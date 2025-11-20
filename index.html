@@ -8,30 +8,71 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#09090b">
-    <title>SuperBand Pro</title>
+    <title>SuperBandPro</title>
     
-    <!-- Manifesto embutido para instalação (Data URI) -->
+    <!-- Gerador de Ícone e Manifesto Automático -->
+    <link rel="icon" id="favicon-link">
+    <link rel="apple-touch-icon" id="apple-icon-link">
     <link rel="manifest" id="my-manifest">
+    
     <script>
-        // Criação dinâmica do manifesto para garantir caminhos absolutos se necessário
+        // 1. Gerar o Logo SVG (Fundo Preto, Texto Branco/Laranja, Elemento Criativo)
+        const logoSvg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+            <rect width="512" height="512" fill="#09090b"/>
+            
+            <!-- Elemento Gráfico: Faixa/Elástico Estilizado -->
+            <path d="M-50 350 Q 256 100 562 350" stroke="#f97316" stroke-width="40" fill="none" opacity="0.2"/>
+            <path d="M-50 380 Q 256 130 562 380" stroke="#f97316" stroke-width="15" fill="none" opacity="0.4"/>
+            
+            <!-- Texto SUPERBAND (Branco) -->
+            <text x="50%" y="42%" dominant-baseline="middle" text-anchor="middle" 
+                  font-family="Arial, sans-serif" font-weight="900" font-size="52" fill="#ffffff" letter-spacing="-1">
+                SUPERBAND
+            </text>
+            
+            <!-- Texto PRO (Laranja) -->
+            <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" 
+                  font-family="Arial, sans-serif" font-weight="900" font-size="120" fill="#f97316" letter-spacing="-4" style="text-shadow: 0 0 20px rgba(249,115,22,0.5)">
+                PRO
+            </text>
+            
+            <!-- Detalhe Sutil -->
+            <circle cx="256" cy="256" r="200" stroke="#27272a" stroke-width="2" fill="none" stroke-dasharray="10 20" opacity="0.5"/>
+        </svg>
+        `.trim();
+
+        // 2. Converter SVG para URL de Dados (Blob)
+        const svgBlob = new Blob([logoSvg], {type: 'image/svg+xml'});
+        const iconUrl = URL.createObjectURL(svgBlob);
+
+        // 3. Aplicar como Favicon e Apple Touch Icon (Preview Imediato)
+        document.getElementById('favicon-link').href = iconUrl;
+        document.getElementById('apple-icon-link').href = iconUrl;
+
+        // 4. Configurar Manifesto PWA com o Novo Ícone
         const manifest = {
-            "name": "SuperBand Pro",
-            "short_name": "SB Pro",
+            "name": "SuperBandPro",
+            "short_name": "SuperBandPro",
             "start_url": ".",
             "display": "standalone",
             "background_color": "#09090b",
             "theme_color": "#f97316",
+            "orientation": "portrait",
             "icons": [
                 {
-                    "src": "https://cdn-icons-png.flaticon.com/512/2964/2964514.png",
+                    "src": iconUrl,
                     "sizes": "512x512",
-                    "type": "image/png"
+                    "type": "image/svg+xml",
+                    "purpose": "any maskable"
                 }
             ]
         };
+        
+        // Gerar URL do Manifesto
         const stringManifest = JSON.stringify(manifest);
-        const blob = new Blob([stringManifest], {type: 'application/json'});
-        const manifestURL = URL.createObjectURL(blob);
+        const manifestBlob = new Blob([stringManifest], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(manifestBlob);
         document.querySelector('#my-manifest').setAttribute('href', manifestURL);
     </script>
     
@@ -283,11 +324,6 @@
         }
 
         async function initApp() {
-            // NOTA: A tentativa de registrar Service Worker com Blob URL falha em alguns ambientes
-            // devido a restrições de protocolo. Para evitar erros de console, removemos
-            // a tentativa de registro aqui, já que o PWA ainda pode ser "instalado" (Adicionado à tela inicial)
-            // em muitos dispositivos modernos apenas com o manifesto e meta tags.
-            
             loadHistory();
 
             if (!firebaseConfig) {
@@ -876,6 +912,10 @@
             <button id="btn-install-app" onclick="window.installApp()" class="hidden w-full py-4 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 text-white font-black uppercase text-sm tracking-widest hover:from-orange-500 hover:to-orange-400 transition-all items-center justify-center gap-2 shadow-glow mt-4 animate-pulse-slow">
                 <i data-lucide="download"></i> BAIXE AQUI O APP
             </button>
+
+            <p class="text-[10px] text-zinc-600 font-bold uppercase tracking-widest mt-8 text-center opacity-50">
+                Desenvolvido por Christyan Victor Avelino
+            </p>
         </div>
     </footer>
 
