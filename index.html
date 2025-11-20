@@ -3,10 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Configurações de PWA (Instalação e Ícone) -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#09090b">
-    <title>SuperBand Pro + Coach IA</title>
+    <title>SuperBand Pro</title>
+    
+    <!-- Manifesto embutido para instalação (Data URI) -->
+    <link rel="manifest" id="my-manifest">
+    <script>
+        // Criação dinâmica do manifesto para garantir caminhos absolutos se necessário
+        const manifest = {
+            "name": "SuperBand Pro",
+            "short_name": "SB Pro",
+            "start_url": ".",
+            "display": "standalone",
+            "background_color": "#09090b",
+            "theme_color": "#f97316",
+            "icons": [
+                {
+                    "src": "https://cdn-icons-png.flaticon.com/512/2964/2964514.png",
+                    "sizes": "512x512",
+                    "type": "image/png"
+                }
+            ]
+        };
+        const stringManifest = JSON.stringify(manifest);
+        const blob = new Blob([stringManifest], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(blob);
+        document.querySelector('#my-manifest').setAttribute('href', manifestURL);
+    </script>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -44,6 +71,7 @@
                     animation: {
                         'fade-in': 'fadeIn 0.3s ease-out',
                         'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                     },
                     keyframes: {
                         fadeIn: {
@@ -169,7 +197,7 @@
 
         // --- Configuração dos Elásticos ---
         const BANDS = {
-            blue: { id: 'blue', name: 'AZUL', width: '13mm', weight: '4-16kg', color: '#3b82f6', bg: 'bg-blue-500' },
+            blue: { id: 'blue', name: 'AZUL', width: '13mm', weight: '4.5-16kg', color: '#3b82f6', bg: 'bg-blue-500' },
             purple: { id: 'purple', name: 'ROXO', width: '21mm', weight: '14-27kg', color: '#a855f7', bg: 'bg-purple-500' },
             black: { id: 'black', name: 'PRETO', width: '32mm', weight: '18-36kg', color: '#3f3f46', bg: 'bg-zinc-700' },
             green: { id: 'green', name: 'VERDE', width: '45mm', weight: '23-57kg', color: '#22c55e', bg: 'bg-green-500' }
@@ -230,6 +258,23 @@
 
         let workoutState = JSON.parse(JSON.stringify(initialWorkoutData));
         let historyData = []; // Local array for history
+        
+        // Variável para armazenar o evento de instalação
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Previne o mini-infobar padrão
+            e.preventDefault();
+            // Armazena o evento para usar depois
+            deferredPrompt = e;
+            // Mostra o botão de instalar
+            const installBtn = document.getElementById('btn-install-app');
+            if(installBtn) {
+                installBtn.classList.remove('hidden');
+                installBtn.classList.add('flex');
+            }
+            console.log("Pronto para instalar!");
+        });
 
         // --- Firebase Functions ---
         function getDocRef() {
@@ -238,7 +283,11 @@
         }
 
         async function initApp() {
-            // Load History first
+            // NOTA: A tentativa de registrar Service Worker com Blob URL falha em alguns ambientes
+            // devido a restrições de protocolo. Para evitar erros de console, removemos
+            // a tentativa de registro aqui, já que o PWA ainda pode ser "instalado" (Adicionado à tela inicial)
+            // em muitos dispositivos modernos apenas com o manifesto e meta tags.
+            
             loadHistory();
 
             if (!firebaseConfig) {
@@ -381,17 +430,11 @@
         };
         
         window.cycleBand = (exIdx, setIdx) => {
-            // Cycle through bands: Blue -> Purple -> Black -> Green -> Blue
             const currentBandId = workoutState[exIdx].bands[setIdx];
             const currentIndex = BAND_ORDER.indexOf(currentBandId);
             const nextIndex = (currentIndex + 1) % BAND_ORDER.length;
             const nextBandId = BAND_ORDER[nextIndex];
-            
             workoutState[exIdx].bands[setIdx] = nextBandId;
-            
-            // If it's unilateral, sync the pair (optional, but better UX to keep them separate if desired)
-            // User asked for customization, keeping separate allows left/right diff if needed (e.g. injury)
-            
             saveState();
             renderApp();
         };
@@ -402,6 +445,23 @@
                 saveState();
                 renderApp();
                 clearMuscles();
+            }
+        }
+        
+        // Função para instalar o App
+        window.installApp = async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response to the install prompt: ${outcome}`);
+                deferredPrompt = null;
+                // Oculta o botão se instalado
+                if(outcome === 'accepted'){
+                     document.getElementById('btn-install-app').classList.add('hidden');
+                }
+            } else {
+                // Fallback para iOS ou se o prompt não estiver disponível
+                alert("Para instalar no iPhone/iPad:\n1. Toque no botão Compartilhar (quadrado com seta)\n2. Selecione 'Adicionar à Tela de Início'");
             }
         }
 
@@ -461,12 +521,12 @@
                             <span class="text-[10px] font-bold uppercase ${isDone ? 'text-black' : 'text-textMuted'} mb-2">REPS</span>
                         </div>
                         
-                        <!-- Band Selector Badge -->
-                        <div class="band-badge w-full px-2 mt-2" onclick="window.cycleBand(${exIdx}, ${pIdx})">
-                            <div class="${bandData.bg} w-full rounded-md py-1 px-1 flex flex-col items-center justify-center shadow-sm border border-black/20">
-                                <span class="text-[10px] font-black text-white leading-tight uppercase">${bandData.name}</span>
-                                <span class="text-[8px] font-semibold text-white/90 leading-tight">${bandData.width}</span>
-                                <span class="text-[7px] font-medium text-white/80 leading-tight">${bandData.weight}</span>
+                        <!-- Band Selector Badge - FONTE AUMENTADA -->
+                        <div class="band-badge w-full px-1 mt-1" onclick="window.cycleBand(${exIdx}, ${pIdx})">
+                            <div class="${bandData.bg} w-full rounded-lg py-1.5 px-1 flex flex-col items-center justify-center shadow-sm border border-black/20">
+                                <span class="text-sm font-black text-white leading-tight uppercase drop-shadow-sm">${bandData.name}</span>
+                                <span class="text-xs font-bold text-white/95 leading-tight">${bandData.width}</span>
+                                <span class="text-[11px] font-medium text-white/90 leading-tight">${bandData.weight}</span>
                             </div>
                         </div>
 
@@ -811,6 +871,11 @@
                     <i data-lucide="history"></i> Ver Histórico
                 </button>
             </div>
+
+            <!-- BOTÃO DE INSTALAÇÃO (Visível apenas se suportado) -->
+            <button id="btn-install-app" onclick="window.installApp()" class="hidden w-full py-4 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 text-white font-black uppercase text-sm tracking-widest hover:from-orange-500 hover:to-orange-400 transition-all items-center justify-center gap-2 shadow-glow mt-4 animate-pulse-slow">
+                <i data-lucide="download"></i> BAIXE AQUI O APP
+            </button>
         </div>
     </footer>
 
