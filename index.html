@@ -16,7 +16,6 @@
     <link rel="manifest" id="my-manifest">
     
     <script>
-        // 1. Gerar o Logo SVG (Fundo Preto, Texto Branco/Laranja, Elemento Criativo)
         const logoSvg = `
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
             <rect width="512" height="512" fill="#09090b"/>
@@ -72,7 +71,6 @@
                         primaryDark: '#c2410c', // Orange 700
                         textMain: '#ffffff',
                         textMuted: '#a1a1aa',   // Zinc 400
-                        // Cores dos Elásticos
                         bandBlue: '#3b82f6',
                         bandPurple: '#a855f7',
                         bandBlack: '#3f3f46', 
@@ -103,14 +101,36 @@
         body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
         ::-webkit-scrollbar { width: 0px; background: transparent; }
 
-        .muscle-path { fill: #27272a; transition: fill 0.4s ease, filter 0.4s ease; stroke: #09090b; stroke-width: 1px; }
-        .muscle-active { fill: #f97316 !important; filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.6)); }
-        .muscle-completed { fill: #f97316 !important; opacity: 0.5; }
-        .rep-control-btn { opacity: 0; transition: opacity 0.2s; }
-        .set-card:hover .rep-control-btn, .set-card:active .rep-control-btn { opacity: 1; }
+        .muscle-path { 
+            fill: #27272a; 
+            transition: fill 0.6s ease, filter 0.6s ease, opacity 0.6s ease; 
+            stroke: #09090b; 
+            stroke-width: 0.5px; 
+        }
+        
+        /* New Set Control Buttons */
+        .set-control-btn {
+            width: 100%;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f97316;
+            font-size: 1.25rem;
+            font-weight: 900;
+            background: rgba(24, 24, 27, 0.5);
+            border-radius: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .set-control-btn:active {
+            background: #f97316;
+            color: black;
+            transform: scale(0.95);
+        }
+
         .loader { border: 3px solid rgba(255,255,255,0.1); border-left-color: #f97316; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; }
         
-        /* Chat Styles */
         .chat-bubble { max-width: 85%; padding: 12px 16px; border-radius: 16px; font-size: 0.95rem; line-height: 1.5; position: relative; animation: slideUp 0.3s ease-out; }
         .chat-user { background-color: #27272a; color: white; margin-left: auto; border-bottom-right-radius: 4px; }
         .chat-ai { background-color: #f97316; color: #09090b; margin-right: auto; border-bottom-left-radius: 4px; font-weight: 500; }
@@ -146,12 +166,54 @@
         const BAND_ORDER = ['blue', 'purple', 'black', 'green'];
         
         const initialWorkoutData = [
-            { name: "REMADA + STIFF", target: "Costas • Posterior • Glúteo", sets: [15, 12, 10], progress: [false, false, false], bands: ['blue', 'blue', 'blue'], muscleIds: ['lats', 'glutes', 'hamstrings', 'traps'] },
-            { name: "AGACHAMENTO + ROSCA + DESENVOLVIMENTO", target: "Quadríceps • Bíceps • Ombros", sets: [12, 10, 8], progress: [false, false, false], bands: ['purple', 'purple', 'purple'], muscleIds: ['quads', 'glutes', 'biceps', 'shoulders'] },
-            { name: "SUPINO MÁQUINA", target: "Peitoral Maior • Ombros", sets: [20, 15, 10], progress: [false, false, false], bands: ['black', 'black', 'black'], muscleIds: ['pecs', 'shoulders', 'triceps'] },
-            { name: "ROSCA MARTELO", target: "Bíceps (Braquial)", sets: [12, 10, 8], progress: [false, false, false], bands: ['blue', 'blue', 'blue'], muscleIds: ['biceps', 'forearms'] },
-            { name: "TRÍCEPS UNILATERAL", target: "Tríceps Isolado", sets: [15, 12], progress: [false, false, false, false], bands: ['blue', 'blue', 'blue', 'blue'], muscleIds: ['triceps'] },
-            { name: "GIRO DE TRONCO", target: "Abdômen • Oblíquos", sets: [10, 10], progress: [false, false, false, false], bands: ['blue', 'blue', 'blue', 'blue'], muscleIds: ['abs', 'obliques'] },
+            { 
+                name: "REMADA + STIFF", 
+                target: "Costas • Posterior", 
+                sets: [15, 12, 10], 
+                progress: [false, false, false], 
+                bands: ['blue', 'blue', 'blue'], 
+                muscleIds: ['lats', 'glutes', 'hamstrings', 'traps']
+            },
+            { 
+                name: "AGACHAMENTO + DESENV.", 
+                target: "Pernas • Ombros", 
+                sets: [12, 10, 8], 
+                progress: [false, false, false], 
+                bands: ['purple', 'purple', 'purple'], 
+                muscleIds: ['quads', 'glutes', 'shoulders']
+            },
+            { 
+                name: "SUPINO MÁQUINA", 
+                target: "Peitoral", 
+                sets: [20, 15, 10], 
+                progress: [false, false, false], 
+                bands: ['black', 'black', 'black'], 
+                muscleIds: ['pecs', 'shoulders', 'triceps']
+            },
+            { 
+                name: "ROSCA MARTELO", 
+                target: "Bíceps", 
+                sets: [12, 10, 8], 
+                progress: [false, false, false], 
+                bands: ['blue', 'blue', 'blue'], 
+                muscleIds: ['biceps', 'forearms']
+            },
+            { 
+                name: "TRÍCEPS UNILATERAL", 
+                target: "Tríceps", 
+                sets: [15, 12], 
+                progress: [false, false, false, false], 
+                bands: ['blue', 'blue', 'blue', 'blue'], 
+                muscleIds: ['triceps']
+            },
+            { 
+                name: "GIRO DE TRONCO", 
+                target: "Abdômen", 
+                sets: [10, 10], 
+                progress: [false, false, false, false], 
+                bands: ['blue', 'blue', 'blue', 'blue'], 
+                muscleIds: ['abs', 'obliques']
+            },
         ];
 
         let workoutState = JSON.parse(JSON.stringify(initialWorkoutData));
@@ -246,7 +308,7 @@
             workoutState[exIdx].progress[setIdx] = !workoutState[exIdx].progress[setIdx];
             saveState();
             renderApp();
-            if (workoutState[exIdx].progress[setIdx]) { highlightMuscle(workoutState[exIdx].muscleIds); }
+            updateAvatar(workoutState);
         };
 
         window.changeReps = (exIdx, setIdx, delta, isUnilateral) => {
@@ -298,6 +360,8 @@
                 const isComplete = ex.progress.every(p => p);
                 const card = document.createElement('div');
                 card.className = `mb-8 pb-6 border-b border-surfaceHighlight ${isComplete ? 'opacity-50 grayscale transition-all duration-500' : ''}`;
+                
+                // Header (SEM VIDEO LOOP)
                 card.innerHTML = `
                     <div class="flex justify-between items-end mb-2">
                         <h2 class="text-2xl sm:text-3xl font-black text-white leading-none tracking-tight uppercase">${ex.name}</h2>
@@ -305,6 +369,7 @@
                     </div>
                     <p class="text-lg font-medium text-primary mb-6 uppercase tracking-wide">${ex.target}</p>
                 `;
+                
                 const grid = document.createElement('div');
                 grid.className = "grid grid-cols-3 gap-3 sm:gap-4";
 
@@ -316,28 +381,51 @@
                     const bandId = ex.bands ? ex.bands[pIdx] : 'blue';
                     const bandData = BANDS[bandId] || BANDS['blue'];
 
+                    // Container for Column Layout (Plus on top, Card, Minus on bottom)
+                    const colContainer = document.createElement('div');
+                    colContainer.className = "flex flex-col items-center gap-1";
+
+                    // Plus Button (Top)
+                    const plusBtn = document.createElement('button');
+                    plusBtn.className = "set-control-btn";
+                    plusBtn.innerHTML = "+";
+                    plusBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        window.changeReps(exIdx, pIdx, 1, isUnilateral);
+                    };
+
+                    // Main Card
                     const btn = document.createElement('div');
-                    btn.className = `set-card relative flex flex-col items-center justify-between py-4 rounded-2xl cursor-pointer transition-all duration-200 select-none border-2 ${isDone ? 'bg-primary border-primary shadow-glow' : 'bg-surface border-surfaceHighlight hover:border-gray-600'}`;
-                    btn.onclick = (e) => { if(!e.target.closest('.control-btn') && !e.target.closest('.band-badge')) window.toggleSet(exIdx, pIdx); };
+                    btn.className = `w-full relative flex flex-col items-center justify-between py-3 rounded-xl cursor-pointer transition-all duration-200 select-none border-2 ${isDone ? 'bg-primary border-primary shadow-glow' : 'bg-surface border-surfaceHighlight hover:border-gray-600'}`;
+                    btn.onclick = (e) => { if(!e.target.closest('.band-badge')) window.toggleSet(exIdx, pIdx); };
                     btn.innerHTML = `
                         <div class="flex flex-col items-center">
-                            <span class="text-xs font-bold mb-1 tracking-widest ${isDone ? 'text-black' : 'text-textMuted'}">${label}</span>
-                            <span class="text-4xl sm:text-5xl font-black ${isDone ? 'text-black' : 'text-white'} leading-none">${repsCount}</span>
-                            <span class="text-[10px] font-bold uppercase ${isDone ? 'text-black' : 'text-textMuted'} mb-2">REPS</span>
+                            <span class="text-[10px] font-bold mb-0 tracking-widest ${isDone ? 'text-black' : 'text-textMuted'}">${label}</span>
+                            <span class="text-4xl font-black ${isDone ? 'text-black' : 'text-white'} leading-none my-1">${repsCount}</span>
+                            <span class="text-[8px] font-bold uppercase ${isDone ? 'text-black' : 'text-textMuted'}">REPS</span>
                         </div>
-                        <div class="band-badge w-full px-1 mt-1" onclick="window.cycleBand(${exIdx}, ${pIdx})">
-                            <div class="${bandData.bg} w-full rounded-lg py-1.5 px-1 flex flex-col items-center justify-center shadow-sm border border-black/20">
-                                <span class="text-sm font-black text-white leading-tight uppercase drop-shadow-sm">${bandData.name}</span>
-                                <span class="text-xs font-bold text-white/95 leading-tight">${bandData.width}</span>
-                                <span class="text-[11px] font-medium text-white/90 leading-tight">${bandData.weight}</span>
+                        <div class="band-badge w-full px-1 mt-2" onclick="event.stopPropagation(); window.cycleBand(${exIdx}, ${pIdx})">
+                            <div class="${bandData.bg} w-full rounded-md py-1 px-1 flex flex-col items-center justify-center shadow-sm border border-black/20">
+                                <span class="text-[10px] font-black text-white leading-tight uppercase drop-shadow-sm">${bandData.name}</span>
+                                <span class="text-[9px] font-bold text-white/95 leading-tight">${bandData.width}</span>
+                                <span class="text-[8px] font-medium text-white/90 leading-tight">${bandData.weight}</span>
                             </div>
                         </div>
-                        <div class="rep-control-btn absolute -top-3 right-0 flex space-x-1 bg-surfaceHighlight rounded-lg p-1 shadow-xl z-10">
-                            <button class="control-btn w-8 h-8 flex items-center justify-center bg-black text-white rounded hover:bg-primary hover:text-black font-bold text-lg" onclick="window.changeReps(${exIdx}, ${pIdx}, -1, ${isUnilateral})">-</button>
-                            <button class="control-btn w-8 h-8 flex items-center justify-center bg-black text-white rounded hover:bg-primary hover:text-black font-bold text-lg" onclick="window.changeReps(${exIdx}, ${pIdx}, 1, ${isUnilateral})">+</button>
-                        </div>
                     `;
-                    grid.appendChild(btn);
+
+                    // Minus Button (Bottom)
+                    const minusBtn = document.createElement('button');
+                    minusBtn.className = "set-control-btn";
+                    minusBtn.innerHTML = "-";
+                    minusBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        window.changeReps(exIdx, pIdx, -1, isUnilateral);
+                    };
+
+                    colContainer.appendChild(plusBtn);
+                    colContainer.appendChild(btn);
+                    colContainer.appendChild(minusBtn);
+                    grid.appendChild(colContainer);
                 });
                 card.appendChild(grid);
                 container.appendChild(card);
@@ -352,34 +440,59 @@
             updateAvatar(workoutState);
         }
 
+        // --- NEW REALISTIC MUSCLE MAP LOGIC ---
         function updateAvatar(state) {
-            document.querySelectorAll('.muscle-path').forEach(el => { el.classList.remove('muscle-active', 'muscle-completed'); });
+            // 1. Calculate Activation % per muscle
+            const muscleActivation = {};
+            
+            // Init all muscles to 0
+            const allMuscles = ['traps', 'shoulders', 'pecs', 'biceps', 'forearms', 'abs', 'obliques', 'quads', 'lats', 'triceps', 'glutes', 'hamstrings'];
+            allMuscles.forEach(m => muscleActivation[m] = 0);
+
             state.forEach(ex => {
-                const isComplete = ex.progress.every(p => p);
-                const isStarted = ex.progress.some(p => p);
-                if (isComplete || isStarted) {
-                    ex.muscleIds.forEach(id => {
-                        const el = document.getElementById(`m-${id}`);
-                        if (el) { if(isComplete) el.classList.add('muscle-completed'); }
-                    });
-                }
-            });
-        }
+                const totalExSets = ex.progress.length;
+                const completedExSets = ex.progress.filter(Boolean).length;
+                const ratio = totalExSets > 0 ? completedExSets / totalExSets : 0;
 
-        function highlightMuscle(ids) {
-             ids.forEach(id => {
-                const el = document.getElementById(`m-${id}`);
+                ex.muscleIds.forEach(mId => {
+                    // Accumulate activation (simplified logic: if any exercise works it, it contributes)
+                    // We take the max activation found so far for that muscle across exercises
+                    if (ratio > muscleActivation[mId]) {
+                        muscleActivation[mId] = ratio;
+                    }
+                });
+            });
+
+            // 2. Apply colors based on %
+            allMuscles.forEach(m => {
+                const el = document.getElementById(`m-${m}`);
                 if (el) {
-                    el.classList.remove('muscle-completed'); el.classList.add('muscle-active');
-                    setTimeout(() => { el.classList.remove('muscle-active'); renderApp(); }, 1500);
+                    const activation = muscleActivation[m];
+                    if (activation > 0) {
+                        if (activation === 1) {
+                            el.style.fill = '#f97316'; // Full Orange
+                            el.style.filter = 'drop-shadow(0 0 5px rgba(249, 115, 22, 0.5))';
+                        } else {
+                            el.style.fill = `rgba(249, 115, 22, ${0.3 + (activation * 0.7)})`; 
+                            el.style.filter = 'none';
+                        }
+                    } else {
+                        el.style.fill = '#27272a'; // Reset
+                        el.style.filter = 'none';
+                    }
                 }
             });
         }
         
-        function clearMuscles() { document.querySelectorAll('.muscle-path').forEach(el => { el.classList.remove('muscle-active', 'muscle-completed'); }); }
+        function clearMuscles() { 
+            document.querySelectorAll('.muscle-path').forEach(el => { 
+                el.style.fill = '#27272a';
+                el.style.filter = 'none';
+            }); 
+        }
 
+        // ... (Existing History, Guided, Speech, Chat logic remains same) ...
         window.toggleHistory = () => { document.getElementById('history-modal').classList.toggle('hidden'); renderHistory(); }
-        
         function renderHistory() {
             const container = document.getElementById('history-list');
             container.innerHTML = '';
@@ -419,7 +532,6 @@
             const bandId = ex.bands[activeSetIdx];
             const bandName = BANDS[bandId].name;
             
-            highlightMuscle(ex.muscleIds);
             const list = document.getElementById('workout-list');
             if(list && list.children[activeExIdx]) list.children[activeExIdx].scrollIntoView({behavior: 'smooth', block: 'center'});
 
@@ -439,8 +551,6 @@
             });
         }
 
-        // --- COACH AI LOGIC (CORRIGIDO COM API KEY DO USUÁRIO) ---
-        
         window.toggleChat = () => {
             const modal = document.getElementById('coach-modal');
             const isOpen = !modal.classList.contains('translate-y-full');
@@ -471,17 +581,14 @@
             const input = document.getElementById('chat-input');
             const userText = input.value.trim();
             const chatArea = document.getElementById('chat-area');
-            
             if(!userText) return;
 
-            // Check for API Key
             let apiKey = localStorage.getItem('gemini_api_key');
-            // Try to use env key if available (only in dev env)
-            const envKey = "";
+            const envKey = "AIzaSyDhY-6fdEgfe2hxk4B-JHP50GdvVJ4_lHQ";
             if (!apiKey && envKey) apiKey = envKey;
 
             if (!apiKey) {
-                alert("Para usar o Coach IA, configure sua API Key nas Configurações (ícone de engrenagem no topo).");
+                alert("Para usar o Coach IA, configure sua API Key nas Configurações.");
                 window.toggleSettings();
                 return;
             }
@@ -504,11 +611,10 @@
             const currentProgress = workoutState.map(ex => `${ex.name}: ${ex.progress.filter(p=>p).length}/${ex.progress.length} sets feitos.`).join('\n');
 
             const systemPrompt = `
-                Você é o Coach Pro, um personal trainer especialista em calistenia e elásticos (Super Bands).
-                Responda de forma curta, motivadora e direta (estilo chat).
-                SEMPRE considere os elásticos do usuário para sugerir cargas.
+                Você é o Coach Pro, um personal trainer especialista em calistenia e elásticos.
+                Responda de forma curta, motivadora e direta.
                 Contexto do Equipamento: ${bandsContext}
-                Progresso do Treino Hoje: ${currentProgress}
+                Progresso Hoje: ${currentProgress}
                 Pergunta do usuário: ${userText}
             `;
 
@@ -520,19 +626,16 @@
                 });
                 
                 if(!response.ok) throw new Error("Erro na API");
-
                 const data = await response.json();
                 const aiText = data.candidates[0].content.parts[0].text;
-                
                 document.getElementById(loadingId).remove();
                 const renderedText = marked.parse(aiText);
                 chatArea.innerHTML += `<div class="flex mb-4"><div class="chat-bubble chat-ai">${renderedText}</div></div>`;
                 chatArea.scrollTop = chatArea.scrollHeight;
-
             } catch (error) {
                 console.error(error);
                 document.getElementById(loadingId).remove();
-                chatArea.innerHTML += `<div class="flex mb-4"><div class="chat-bubble chat-ai bg-red-500 text-white">Erro ao conectar. Verifique sua API Key nas configurações.</div></div>`;
+                chatArea.innerHTML += `<div class="flex mb-4"><div class="chat-bubble chat-ai bg-red-500 text-white">Erro ao conectar.</div></div>`;
             }
         }
 
@@ -567,32 +670,75 @@
 
     <main class="px-6 pt-32 max-w-2xl mx-auto" id="workout-list"></main>
 
+    <!-- Bottom Section: Avatar & Controls -->
     <footer class="mt-12 mb-24 px-6 max-w-2xl mx-auto flex flex-col items-center">
+        
         <div class="w-full border-t border-surfaceHighlight mb-8"></div>
+        
         <h3 class="text-textMuted font-bold tracking-widest uppercase text-sm mb-6">Mapa de Ativação</h3>
-        <div class="relative w-64 h-80 mb-8">
-            <svg viewBox="0 0 200 300" class="w-full h-full drop-shadow-2xl">
-                <defs><linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#18181b;stop-opacity:1" /><stop offset="50%" style="stop-color:#27272a;stop-opacity:1" /><stop offset="100%" style="stop-color:#18181b;stop-opacity:1" /></linearGradient></defs>
-                <path id="m-traps" class="muscle-path" d="M70,45 L130,45 L145,60 L55,60 Z" />
-                <path id="m-shoulders" class="muscle-path" d="M45,60 Q30,65 30,85 L55,90 L65,60 Z M155,60 Q170,65 170,85 L145,90 L135,60 Z" />
-                <path id="m-biceps" class="muscle-path" d="M30,90 Q25,110 35,125 L55,120 L55,90 Z M170,90 Q175,110 165,125 L145,120 L145,90 Z" />
-                <path id="m-forearms" class="muscle-path" d="M35,130 L25,160 L45,165 L50,130 Z M165,130 L175,160 L155,165 L150,130 Z" />
-                <path id="m-triceps" class="muscle-path" d="M55,90 L60,120 L55,125 L55,90 Z M145,90 L140,120 L145,125 L145,90 Z" />
-                <path id="m-pecs" class="muscle-path" d="M65,65 L135,65 L130,95 Q100,105 70,95 Z" />
-                <path id="m-lats" class="muscle-path" d="M65,95 L55,125 L75,130 Z M135,95 L145,125 L125,130 Z" />
-                <path id="m-abs" class="muscle-path" d="M80,100 L120,100 L115,145 L85,145 Z" />
-                <path id="m-obliques" class="muscle-path" d="M75,105 L60,135 L80,145 Z M125,105 L140,135 L120,145 Z" />
-                <path id="m-glutes" class="muscle-path" d="M60,145 L140,145 L135,165 L65,165 Z" />
-                <path id="m-quads" class="muscle-path" d="M65,165 Q50,200 60,230 L90,225 L95,170 Z M135,165 Q150,200 140,230 L110,225 L105,170 Z" />
-                <path id="m-hamstrings" class="muscle-path" d="M60,230 L65,250 L85,235 Z M140,230 L135,250 L115,235 Z" />
-                <circle cx="100" cy="30" r="18" fill="#27272a" />
+
+        <!-- Realistic Anatomy SVG (Enhanced Bodybuilder Style) -->
+        <div class="relative w-72 h-96 mb-8">
+            <svg viewBox="0 0 200 340" class="w-full h-full drop-shadow-2xl">
+                <defs>
+                    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#18181b;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#27272a;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#18181b;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                
+                <!-- Base Body Silhouette (Background darker layer) -->
+                <path d="M100 18 C115 18 130 25 140 35 C155 45 175 60 175 85 C175 105 165 120 160 135 C155 150 160 165 165 180 C170 200 175 230 170 260 C165 290 155 315 150 335 L135 335 L140 270 C135 250 125 230 105 230 L95 230 C75 230 65 250 60 270 L65 335 L50 335 C45 315 35 290 30 260 C25 230 30 200 35 180 C40 165 45 150 40 135 C35 120 25 105 25 85 C25 60 45 45 60 35 C70 25 85 18 100 18Z" fill="#18181b" stroke="#27272a" stroke-width="1"/>
+
+                <!-- Defined Muscles (Bodybuilder Style - Rounded & Realistic) -->
+                <!-- IDs must match JS logic: m-traps, m-shoulders, m-pecs, m-abs, m-lats, m-obliques, m-biceps, m-forearms, m-quads, m-triceps, m-hamstrings, m-glutes -->
+                
+                <!-- Traps (Trapézio) -->
+                <path id="m-traps" class="muscle-path" d="M78 45 C78 35 85 25 100 25 C115 25 122 35 122 45 C135 50 145 55 150 65 L140 70 C130 60 115 55 100 55 C85 55 70 60 60 70 L50 65 C55 55 65 50 78 45Z" />
+                
+                <!-- Shoulders (Deltoides - Rounded caps) -->
+                <path id="m-shoulders" class="muscle-path" d="M25 85 C25 65 40 55 60 60 C55 70 50 85 55 105 C45 105 35 100 25 85 Z M175 85 C175 65 160 55 140 60 C145 70 150 85 145 105 C155 105 165 100 175 85 Z" />
+
+                <!-- Pecs (Peitoral - Rounded slabs) -->
+                <path id="m-pecs" class="muscle-path" d="M60 70 C75 70 90 75 98 90 C98 105 85 115 65 110 C50 105 45 85 60 70 Z M140 70 C125 70 110 75 102 90 C102 105 115 115 135 110 C150 105 155 85 140 70 Z" />
+                
+                <!-- Lats (Dorsais - Wings flaring out) -->
+                <path id="m-lats" class="muscle-path" d="M55 105 C45 115 40 130 45 150 C55 145 65 135 70 120 C65 115 60 110 55 105 Z M145 105 C155 115 160 130 155 150 C145 145 135 135 130 120 C135 115 140 110 145 105 Z" />
+
+                <!-- Abs (Abdominais - Rounded pack) -->
+                <path id="m-abs" class="muscle-path" d="M85 115 C90 112 110 112 115 115 C118 130 115 145 110 165 C100 170 90 170 80 165 C78 145 82 130 85 115 Z M82 125 L118 125 M82 140 L118 140 M90 155 L110 155" stroke-width="1" />
+                
+                <!-- Obliques (Oblíquos - Side definition) -->
+                <path id="m-obliques" class="muscle-path" d="M70 120 C65 135 60 155 65 170 C75 165 80 155 80 140 C75 135 72 125 70 120 Z M130 120 C135 135 140 155 135 170 C125 165 120 155 120 140 C125 135 128 125 130 120 Z" />
+
+                <!-- Biceps (Rounded Peaks) -->
+                <path id="m-biceps" class="muscle-path" d="M35 110 C30 120 35 135 45 138 C55 135 55 120 50 110 C45 105 40 105 35 110 Z M165 110 C170 120 165 135 155 138 C145 135 145 120 150 110 C155 105 160 105 165 110 Z" />
+                
+                <!-- Forearms (Rounded bellies) -->
+                <path id="m-forearms" class="muscle-path" d="M30 145 C25 160 35 185 45 190 C55 180 55 160 50 145 C45 140 35 140 30 145 Z M170 145 C175 160 165 185 155 190 C145 180 145 160 150 145 C155 140 165 140 170 145 Z" />
+                
+                <!-- Triceps (Visible from front, outer sweep) -->
+                <path id="m-triceps" class="muscle-path" d="M55 105 C60 115 60 130 55 140 C50 135 48 120 50 110 C52 108 54 106 55 105 Z M145 105 C140 115 140 130 145 140 C150 135 152 120 150 110 C148 108 146 106 145 105 Z" />
+
+                <!-- Quads (Coxas - Large, sweeping teardrops) -->
+                <path id="m-quads" class="muscle-path" d="M60 190 C45 210 50 250 70 280 C85 270 95 250 98 200 C85 190 70 185 60 190 Z M140 190 C155 210 150 250 130 280 C115 270 105 250 102 200 C115 190 130 185 140 190 Z" />
+                
+                <!-- Glutes/Hams hint (Posterior & Glúteos - visible on sides) -->
+                <path id="m-glutes" class="muscle-path" d="M55 180 C45 190 50 210 60 220 C65 210 65 190 60 185 C58 182 56 180 55 180 Z M145 180 C155 190 150 210 140 220 C135 210 135 190 140 185 C142 182 144 180 145 180 Z" opacity="0.8"/>
+                <path id="m-hamstrings" class="muscle-path" d="M50 230 C45 250 55 280 65 300 C75 290 75 260 70 240 C65 235 55 230 50 230 Z M150 230 C155 250 145 280 135 300 C125 290 125 260 130 240 C135 235 145 230 150 230 Z" opacity="0.8"/>
+
+                <!-- Head (Rounded) -->
+                <circle cx="100" cy="35" r="18" fill="#18181b" stroke="#27272a" stroke-width="1" />
             </svg>
         </div>
 
+        <!-- Action Buttons -->
         <div class="w-full space-y-3">
             <button id="btn-guide" onclick="window.startGuided()" class="w-full py-5 rounded-xl bg-surface border border-surfaceHighlight text-white font-black tracking-widest text-lg hover:bg-primary hover:text-black hover:border-primary transition-all flex items-center justify-center gap-3 shadow-lg active:scale-95">
                 <i data-lucide="mic"></i> INICIAR GUIA DE VOZ
             </button>
+            
             <div class="grid grid-cols-2 gap-3">
                 <button onclick="saveToHistory()" class="py-4 rounded-xl bg-green-900/50 border border-green-800 text-green-100 font-bold uppercase text-xs tracking-widest hover:bg-green-600 transition-colors flex items-center justify-center gap-2">
                     <i data-lucide="save"></i> Finalizar & Salvar
@@ -601,43 +747,65 @@
                     <i data-lucide="history"></i> Ver Histórico
                 </button>
             </div>
+
             <button id="btn-install-app" onclick="window.installApp()" class="hidden w-full py-4 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 text-white font-black uppercase text-sm tracking-widest hover:from-orange-500 hover:to-orange-400 transition-all items-center justify-center gap-2 shadow-glow mt-4 animate-pulse-slow">
                 <i data-lucide="download"></i> BAIXE AQUI O APP
             </button>
+
             <p class="text-[10px] text-zinc-600 font-bold uppercase tracking-widest mt-8 text-center opacity-50">
                 Desenvolvido por Christyan Victor Avelino
             </p>
         </div>
     </footer>
 
+    <!-- Floating Coach Button -->
     <button onclick="window.toggleChat()" class="fixed bottom-6 right-6 bg-primary hover:bg-white hover:text-primary text-black rounded-full p-4 shadow-glow transition-all duration-300 z-50 group">
         <i data-lucide="bot" class="w-8 h-8"></i>
-        <span class="absolute right-full mr-3 top-1/2 -translate-y-1/2 bg-surface border border-surfaceHighlight text-white px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">Falar com Coach</span>
+        <span class="absolute right-full mr-3 top-1/2 -translate-y-1/2 bg-surface border border-surfaceHighlight text-white px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+            Falar com Coach
+        </span>
     </button>
 
     <!-- Coach Chat Modal -->
     <div id="coach-modal" class="fixed inset-0 z-[60] bg-background/95 backdrop-blur-sm transform translate-y-full transition-transform duration-300 flex flex-col">
         <div class="flex justify-between items-center p-4 border-b border-surfaceHighlight bg-surface">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-black"><i data-lucide="dumbbell" class="w-6 h-6"></i></div>
+                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-black">
+                    <i data-lucide="dumbbell" class="w-6 h-6"></i>
+                </div>
                 <div>
                     <h3 class="font-black text-white uppercase italic">Coach<span class="text-primary">Pro</span></h3>
-                    <p class="text-[10px] text-green-400 font-bold tracking-wider flex items-center gap-1"><span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span> ONLINE</p>
+                    <p class="text-[10px] text-green-400 font-bold tracking-wider flex items-center gap-1">
+                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span> ONLINE
+                    </p>
                 </div>
             </div>
-            <button onclick="window.toggleChat()" class="text-textMuted hover:text-white"><i data-lucide="x" class="w-8 h-8"></i></button>
+            <button onclick="window.toggleChat()" class="text-textMuted hover:text-white">
+                <i data-lucide="x" class="w-8 h-8"></i>
+            </button>
         </div>
         <div id="chat-area" class="flex-1 overflow-y-auto p-4 space-y-4">
-            <div class="flex mb-4"><div class="chat-bubble chat-ai">E aí, atleta! Sou seu Coach Pro. <br><br>Vamos personalizar esses elásticos? Me conte como está sentindo as cargas.</div></div>
+            <div class="flex mb-4">
+                <div class="chat-bubble chat-ai">
+                    E aí, atleta! Sou seu Coach Pro. <br><br>
+                    Vamos personalizar esses elásticos? Me conte como está sentindo as cargas.
+                </div>
+            </div>
             <div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
-                <button onclick="document.getElementById('chat-input').value='Qual elástico usar no agachamento?'; sendChat()" class="whitespace-nowrap px-4 py-2 bg-surfaceHighlight rounded-full text-xs font-bold text-textMuted hover:text-primary hover:border-primary border border-transparent transition-all">🏋️ Elástico p/ Agachamento</button>
-                <button onclick="document.getElementById('chat-input').value='Como dificultar a flexão?'; sendChat()" class="whitespace-nowrap px-4 py-2 bg-surfaceHighlight rounded-full text-xs font-bold text-textMuted hover:text-primary hover:border-primary border border-transparent transition-all">💪 Dificultar Flexão</button>
+                <button onclick="document.getElementById('chat-input').value='Qual elástico usar no agachamento?'; sendChat()" class="whitespace-nowrap px-4 py-2 bg-surfaceHighlight rounded-full text-xs font-bold text-textMuted hover:text-primary hover:border-primary border border-transparent transition-all">
+                    🏋️ Elástico p/ Agachamento
+                </button>
+                <button onclick="document.getElementById('chat-input').value='Como dificultar a flexão?'; sendChat()" class="whitespace-nowrap px-4 py-2 bg-surfaceHighlight rounded-full text-xs font-bold text-textMuted hover:text-primary hover:border-primary border border-transparent transition-all">
+                    💪 Dificultar Flexão
+                </button>
             </div>
         </div>
         <div class="p-4 bg-surface border-t border-surfaceHighlight pb-8 sm:pb-4">
             <div class="flex gap-2">
                 <input type="text" id="chat-input" onkeypress="window.handleEnter(event)" placeholder="Pergunte sobre seu treino..." class="flex-1 bg-background border border-surfaceHighlight rounded-xl px-4 py-3 text-white placeholder-zinc-600 focus:outline-none focus:border-primary transition-colors">
-                <button onclick="sendChat()" class="bg-primary text-black p-3 rounded-xl hover:bg-white transition-colors font-bold"><i data-lucide="send-horizontal" class="w-6 h-6"></i></button>
+                <button onclick="sendChat()" class="bg-primary text-black p-3 rounded-xl hover:bg-white transition-colors font-bold">
+                    <i data-lucide="send-horizontal" class="w-6 h-6"></i>
+                </button>
             </div>
         </div>
     </div>
@@ -646,7 +814,9 @@
     <div id="history-modal" class="fixed inset-0 z-[70] bg-black/90 backdrop-blur-md hidden flex flex-col">
         <div class="flex justify-between items-center p-6 border-b border-surfaceHighlight">
             <h2 class="text-2xl font-black text-white uppercase italic">Histórico</h2>
-            <button onclick="toggleHistory()" class="text-white p-2 bg-surfaceHighlight rounded-full"><i data-lucide="x"></i></button>
+            <button onclick="toggleHistory()" class="text-white p-2 bg-surfaceHighlight rounded-full">
+                <i data-lucide="x"></i>
+            </button>
         </div>
         <div id="history-list" class="flex-1 overflow-y-auto p-6"></div>
     </div>
